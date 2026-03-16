@@ -1,0 +1,56 @@
+!pip install langchain langchain-community l angchain-openai langchain-text-splitters faiss-cpu pypdf tiktoken
+
+!pip install --upgrade pip
+!pip install --upgrade langchain langchain-openai langchain-text-splitters faiss-cpu pypdf tiktoken openai
+
+import sys
+print(sys.executable)
+!{sys.executable} -m pip show langchain
+
+import langchain
+print(langchain.__version__)
+
+!pip install --upgrade pip
+!pip install langchain faiss-cpu pypdf tiktoken openai
+
+!pip install langchain-community langchain-openai pypdf
+
+!pip install langchain-text-splitters
+
+!pip install langchain-community langchain-openai langchain-groq langchain-text-splitters langchain-huggingface sentence-transformers faiss-cpu pypdf
+
+
+from langchain_community.document_loaders import PyPDFLoader
+from langchain_text_splitters import RecursiveCharacterTextSplitter
+from langchain_huggingface import HuggingFaceEmbeddings
+from langchain_community.vectorstores import FAISS
+from langchain_groq import ChatGroq
+import os
+os.environ["GROQ_API_KEY"] = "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"  # paste new key here
+
+
+# Load PDF
+loader = PyPDFLoader("data.pdf")
+documents = loader.load()
+
+# Split text
+text_splitter = RecursiveCharacterTextSplitter(chunk_size=500, chunk_overlap=50)
+chunks = text_splitter.split_documents(documents)
+
+# Embeddings (free, no API key needed)
+embeddings = HuggingFaceEmbeddings(model_name="all-MiniLM-L6-v2")
+vectorstore = FAISS.from_documents(chunks, embeddings)
+retriever = vectorstore.as_retriever(search_kwargs={"k": 3})
+
+# LLM
+llm = ChatGroq(model="llama-3.3-70b-versatile", temperature=0)
+
+# Ask question
+query = "What are the advantages"
+docs = retriever.invoke(query)
+context = "\n\n".join(doc.page_content[:500] for doc in docs)
+prompt = f"Using the context below, answer: {query}\n\nContext:\n{context}"
+
+result = llm.invoke(prompt)
+print(result.content)
+

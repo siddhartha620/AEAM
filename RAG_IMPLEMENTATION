@@ -26,7 +26,7 @@ from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_community.vectorstores import FAISS
 from langchain_groq import ChatGroq
 import os
-os.environ["GROQ_API_KEY"] = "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"  # paste new key here
+os.environ["API_KEY"] = " "# paste new key here
 
 
 # Load PDF
